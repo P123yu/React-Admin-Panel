@@ -89,8 +89,7 @@ export const MENU_ITEMS: MenuItem[] = [
         label: "Pricing",
         route: "/pages/pricing",
         type: "link",
-      }, // No icon example
-      { id: "profile", label: "Profile", route: "/profile", type: "link" },
+      },
     ],
   },
   {

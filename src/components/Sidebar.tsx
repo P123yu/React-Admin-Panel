@@ -4,27 +4,27 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MENU_ITEMS } from "../config/menu";
 import { useLayout } from "../context/LayoutContext";
+import { useUserStore } from "../store/useUserStore"; // Import Store
 import type { MenuItem } from "../types/menu";
 
 export const Sidebar = () => {
   const { isSidebarOpen, toggleSidebar, isMobile } = useLayout();
+  // Get user data from Zustand
+  const { user } = useUserStore(); 
+  
   const location = useLocation();
-
-  // State to track which parent menu is expanded
   const [expandedMenuId, setExpandedMenuId] = useState<string | null>(null);
 
   const handleSubmenuToggle = (id: string) => {
     if (expandedMenuId === id) {
-      setExpandedMenuId(null); // Close
+      setExpandedMenuId(null);
     } else {
-      if (!isSidebarOpen && !isMobile) toggleSidebar(); // Auto-open sidebar
-      setExpandedMenuId(id); // Open
+      if (!isSidebarOpen && !isMobile) toggleSidebar();
+      setExpandedMenuId(id);
     }
   };
 
   // --- RENDER HELPERS ---
-
-  // 1. Render a Single Link Item
   const renderLink = (item: MenuItem, isChild = false) => {
     const isActive = location.pathname === item.route;
     const Icon = item.icon;
@@ -38,14 +38,13 @@ export const Sidebar = () => {
           isActive
             ? "bg-primary-50 dark:bg-primary-900/20 text-primary-600 dark:text-primary-400"
             : "text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-primary-600 dark:hover:text-primary-400",
-          isChild && "py-2 text-sm", // Smaller padding for children
+          isChild && "py-2 text-sm",
         )}
       >
-        {/* Only show icon if provided. For children, indentation replaces icon if missing */}
         {Icon ? (
           <Icon size={isChild ? 18 : 22} className="flex-shrink-0" />
         ) : isChild ? (
-          <span className="w-[18px]" /> // Placeholder for alignment
+          <span className="w-[18px]" />
         ) : null}
 
         <span
@@ -59,7 +58,6 @@ export const Sidebar = () => {
           {item.label}
         </span>
 
-        {/* Collapsed Tooltip (Only for Top Level Items) */}
         {!isSidebarOpen && !isMobile && !isChild && (
           <div className="absolute left-14 bg-gray-900 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity z-50 pointer-events-none whitespace-nowrap shadow-lg">
             {item.label}
@@ -69,11 +67,9 @@ export const Sidebar = () => {
     );
   };
 
-  // 2. Render a Submenu Group
   const renderSubMenu = (item: MenuItem) => {
     const Icon = item.icon;
     const isExpanded = expandedMenuId === item.id;
-    // Check if any child is currently active to highlight parent
     const hasActiveChild = item.children?.some(
       (child) => location.pathname === child.route,
     );
@@ -112,7 +108,6 @@ export const Sidebar = () => {
           )}
         </button>
 
-        {/* Dropdown Content */}
         <div
           className={clsx(
             "overflow-hidden transition-all duration-300 ease-in-out",
@@ -131,6 +126,15 @@ export const Sidebar = () => {
 
   return (
     <>
+      <style>{`
+        .thin-scrollbar::-webkit-scrollbar { width: 5px; }
+        .thin-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .thin-scrollbar::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 20px; }
+        .dark .thin-scrollbar::-webkit-scrollbar-thumb { background-color: #374151; }
+        .thin-scrollbar { scrollbar-width: thin; scrollbar-color: #cbd5e1 transparent; }
+        .dark .thin-scrollbar { scrollbar-color: #374151 transparent; }
+      `}</style>
+
       {/* Mobile Overlay */}
       <div
         className={clsx(
@@ -151,7 +155,6 @@ export const Sidebar = () => {
               : "w-20",
         )}
       >
-        {/* Header / Logo */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-gray-100 dark:border-dark-border flex-shrink-0">
           <div className="flex items-center gap-3 overflow-hidden">
             <div className="bg-primary-500 p-2 rounded-lg text-white flex-shrink-0">
@@ -176,9 +179,46 @@ export const Sidebar = () => {
           )}
         </div>
 
-        {/* Scrollable Navigation Area */}
-        {/* Added overflow-x-hidden here */}
-        <nav className="p-4 space-y-1 overflow-y-auto overflow-x-hidden custom-scrollbar flex-1">
+        {/* Navigation Area */}
+        <nav className="p-4 space-y-1 overflow-y-auto overflow-x-hidden thin-scrollbar flex-1">
+          
+          {/* --- DYNAMIC USER PROFILE WIDGET --- */}
+          {user && (
+            <Link
+              to="/profile"
+              className={clsx(
+                "flex items-center gap-3 p-3 mb-4 rounded-xl transition-all duration-200 hover:bg-gray-100 dark:hover:bg-gray-800 border border-transparent hover:border-gray-200 dark:hover:border-gray-700",
+                !isSidebarOpen && !isMobile ? "justify-center" : ""
+              )}
+            >
+              <div className="relative flex-shrink-0">
+                <img
+                  src={user.avatar} // FROM ZUSTAND
+                  alt={user.name}   // FROM ZUSTAND
+                  className="w-10 h-10 rounded-full object-cover border-2 border-white dark:border-gray-700 shadow-sm"
+                />
+                <span className="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white dark:border-gray-800 rounded-full"></span>
+              </div>
+
+              <div
+                className={clsx(
+                  "overflow-hidden transition-all duration-300",
+                  !isSidebarOpen && !isMobile
+                    ? "w-0 opacity-0 hidden"
+                    : "w-auto opacity-100"
+                )}
+              >
+                <h4 className="font-semibold text-sm text-gray-800 dark:text-white truncate">
+                  {user.name} 
+                </h4>
+                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                  {user.email}
+                </p>
+              </div>
+            </Link>
+          )}
+          {/* --- END USER PROFILE WIDGET --- */}
+
           {MENU_ITEMS.map((item) => {
             if (item.type === "sub") return renderSubMenu(item);
             return renderLink(item);
