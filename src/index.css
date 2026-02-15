@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* 1. Configuration: Define Theme & Colors here instead of tailwind.config.js */
+@theme {
+  /* Material Design Blue (Primary) */
+  --color-primary-50: #e3f2fd;
+  --color-primary-100: #bbdefb;
+  --color-primary-500: #2196f3;
+  --color-primary-600: #1e88e5;
+  --color-primary-700: #1976d2;
+
+  /* Dark Mode specific colors */
+  --color-dark-bg: #121212;
+  --color-dark-surface: #1e1e1e;
+  --color-dark-border: #333333;
+
+  /* Font */
+  --font-sans: "Inter", sans-serif;
+}
+
+/* 2. Setup Class-Based Dark Mode */
+/* This tells Tailwind to apply 'dark:' utilities when the '.dark' class is present on HTML */
+@variant dark (&:where(.dark, .dark *));
+
+/* 3. Base Styles */
+@layer base {
+  body {
+    @apply text-gray-800 bg-gray-200 dark:text-gray-400 dark:bg-dark-bg transition-colors duration-300;
+  }
+}
